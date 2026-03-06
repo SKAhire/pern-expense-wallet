@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model BusinessUnit {
+  id     Int     @id @default(autoincrement())
+  name   String
+  wallet Wallet?
+  users  User[]
+}
+
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  balance   Int
+  buId      Int      @unique
+  createdAt DateTime @default(now())
+
+  bu BusinessUnit @relation(fields: [buId], references: [id])
+
+  transactions Transaction[]
+}
+
+model User {
+  id   Int    @id @default(autoincrement())
+  name String
+  buId Int
+
+  bu           BusinessUnit  @relation(fields: [buId], references: [id])
+  transactions Transaction[]
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  walletId  Int
+  userId    Int
+  vendor    String
+  amount    Int
+  status    String
+  createdAt DateTime @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([walletId])
+}
